@@ -44,7 +44,7 @@ Script kiểm tra chỉ chạy trên database phát triển hoặc kiểm thử.
 
 - `thu_trong_tuan`: 2 = thứ Hai, ... 7 = thứ Bảy, 8 = Chủ nhật.
 - Các thời điểm lưu theo giờ địa phương của hệ thống; máy triển khai phải thống nhất múi giờ Việt Nam.
-- Trạng thái lịch: `Đã đặt`, `Đã hủy`, `Đã khám`.
+- Trạng thái lịch: `Đã đặt`, `Đã check in`, `Đã hủy`, `Đã khám`.
 - Khung giờ đúng 30 phút, sức chứa bằng 1; email duy nhất.
 - Một khung giờ có thể có nhiều lịch đã hủy nhưng tối đa một lịch chưa hủy.
 - Một lịch hẹn có tối đa một kết quả khám.

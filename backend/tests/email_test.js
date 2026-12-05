@@ -8,14 +8,14 @@ import {create_email_delivery_service} from '../src/services/email_delivery_serv
 import {prepare_email_verification,hash_email_token,render_email} from '../src/services/email_content_service.js';
 const config={app_origin:'http://127.0.0.1:5173',jwt_secret:'test_only_secret_with_more_than_32_bytes',smtp_from:'sender@example.test'};
 
-test('email chưa xác minh chặn đăng nhập và cả JWT cũ; Admin vẫn truy cập được',async()=>{
+test('tài khoản chưa xác minh vẫn đăng nhập được; Admin vẫn truy cập được',async()=>{
     const account={tai_khoan_id:'1',email:'user@example.test',ho_ten:'Test',vai_tro:'BENH_NHAN',hoat_dong:true,email_xac_minh_luc:null,mat_khau_hash:await bcrypt.hash('TestPassword123!',4)};
     let created=false;
     const service=create_auth_service({find_by_email:async()=>account,create_session:async()=>{created=true;},find_session:async()=>account},config);
-    await assert.rejects(service.login({email:account.email,mat_khau:'TestPassword123!'}),{status:403,code:'EMAIL_NOT_VERIFIED'});
+    await service.login({email:account.email,mat_khau:'TestPassword123!'});
     const token=jwt.sign({},config.jwt_secret,{subject:'1',jwtid:'a'.repeat(36),issuer:'medibook',audience:'medibook_web',expiresIn:3600});
-    await assert.rejects(service.authenticate(token),{status:401});assert.equal(created,false);
-    account.vai_tro='BAC_SI';await assert.rejects(service.login({email:account.email,mat_khau:'TestPassword123!'}),{status:403});
+    await service.authenticate(token);assert.equal(created,true);
+    account.vai_tro='BAC_SI';await service.login({email:account.email,mat_khau:'TestPassword123!'});
     account.vai_tro='ADMIN';await service.login({email:account.email,mat_khau:'TestPassword123!'});assert.equal(created,true);
 });
 

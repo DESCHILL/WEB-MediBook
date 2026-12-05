@@ -1,0 +1,21 @@
+<!doctype html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>MediBook — Dữ liệu minh họa</title></head><body><div id="root"></div><script>
+const options=new URLSearchParams(location.search),target=options.get('route')||'/',state=options.get('state')||'';history.replaceState(null,'',target+location.hash);
+const specialties=['Nội tổng quát','Tim mạch','Da liễu','Nhi khoa','Thần kinh','Tai mũi họng'].map((name,i)=>({chuyen_khoa_id:String(i+1),ten_chuyen_khoa:name,mo_ta:'Chăm sóc sức khỏe chuyên khoa.',so_bac_si:2}));
+const doctors=Array.from({length:12},(_,i)=>({bac_si_id:String(i+1),ho_ten:'Bác sĩ minh họa '+String.fromCharCode(65+i),email:'doctor'+i+'@example.test',hoat_dong:true,chuyen_khoa_id:String(i%6+1),ten_chuyen_khoa:specialties[i%6].ten_chuyen_khoa,bang_cap:'Thạc sĩ, Bác sĩ',kinh_nghiem:'10 năm kinh nghiệm',gioi_thieu:'Bác sĩ chuyên thăm khám và tư vấn chăm sóc sức khỏe. Luôn lắng nghe để đưa ra hướng điều trị phù hợp với từng người bệnh.',dia_chi_kham:'Phòng khám minh họa',phi_kham:150000}));
+const role=target.startsWith('/quan_tri')?'ADMIN':target.startsWith('/bac_si/lich_hen')||target.startsWith('/bac_si/benh_nhan')?'BAC_SI':'BENH_NHAN';
+const appointments=['Đã đặt','Đã check in','Đã khám','Đã hủy'].map((s,i)=>({lich_hen_id:String(i+1),benh_nhan_id:String(i+1),ho_ten:'Bệnh nhân minh họa '+(i+1),benh_nhan:'Bệnh nhân minh họa '+(i+1),bac_si:'Bác sĩ minh họa A',bac_si_id:'1',tuoi:30,ten_chuyen_khoa:'Nội tổng quát',so_dien_thoai:'0000000000',dia_chi:'Địa chỉ minh họa',bat_dau_luc:'2026-12-04T'+String(8+i).padStart(2,'0')+':00:00+07:00',ket_thuc_luc:'2026-12-04T'+String(8+i).padStart(2,'0')+':30:00+07:00',trang_thai:s,co_the_huy:s==='Đã đặt',co_the_check_in:s==='Đã đặt',co_the_ghi_ket_qua:s==='Đã check in',co_the_danh_dau_da_kham:s==='Đã check in',ket_qua:s==='Đã khám'?'Kết quả khám minh họa, không phải dữ liệu bệnh nhân thật.':null}));
+const original_fetch=window.fetch.bind(window);window.fetch=async function(url,init={}){if(!new URL(String(url),location.origin).pathname.startsWith('/api/'))return original_fetch(url,init);let path=new URL(String(url),location.origin).pathname.replace('/api/',''),data={items:[]},status=200;
+if(path==='auth/me')data={account:(options.get('guest')==='1'||target==='/dang_nhap'||target==='/dang_ky')?null:{tai_khoan_id:'1',ho_ten:role==='ADMIN'?'Quản trị viên':role==='BAC_SI'?'Bác sĩ minh họa A':'Người dùng minh họa',email:'demo@example.test',vai_tro:role}};
+else if(path==='specialties'||path==='admin/specialties')data={items:specialties};
+else if(path==='doctors'||path==='admin/doctors')data={items:doctors,total:12,page:1,page_size:12};
+else if(/^doctors\/\d+$/.test(path))data={doctor:doctors[0]};
+else if(path.endsWith('/slots'))data={items:['08:00','08:30','09:00','09:30','10:00','10:30'].map((t,i)=>({khung_gio_id:String(i+1),bat_dau_luc:'2026-12-04T'+t+':00+07:00',ket_thuc_luc:'2026-12-04T'+t+':00+07:00'}))};
+else if(path==='admin/dashboard')data={bac_si:12,benh_nhan:20,lich_hen:30};
+else if(path==='appointments'||path==='admin/appointments'||path==='doctor/appointments')data={items:appointments};
+else if(path==='profile')data={profile:{ho_ten:'Người dùng minh họa',email:'demo@example.test',so_dien_thoai:'0000000000',ngay_sinh:'1996-01-01',gioi_tinh:'Nam',dia_chi:'Địa chỉ minh họa'}};
+else if(path.endsWith('/schedules/day'))data={items:state==='deleted'?[]:['08:00','08:30','09:00'].map((t,i)=>({lich_lam_viec_id:String(i+1),thu_trong_tuan:'Thứ 6',gio_bat_dau:t,gio_ket_thuc:['08:30','09:00','09:30'][i],hoat_dong:true}))};
+return new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json'}});};
+window.addEventListener('load',()=>{if(state==='schedule'||state==='delete'||state==='deleted'){const wait=setInterval(()=>{const button=[...document.querySelectorAll('button')].find(b=>b.textContent==='Lịch làm việc');if(button){button.click();clearInterval(wait);if(state==='delete')setTimeout(()=>[...document.querySelectorAll('button')].find(b=>b.textContent==='Xóa lịch làm việc trong ngày')?.click(),700);}},200);}});
+</script><script type="module" src="/src/main.jsx"></script><script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script></body></html>
+
+

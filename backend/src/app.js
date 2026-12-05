@@ -1,10 +1,6 @@
 import express from 'express';
 import helmet from 'helmet';
 import cookie_parser from 'cookie-parser';
-import {create_email_repository} from './repositories/email_repository.js';
-import {create_email_verification_service} from './services/email_verification_service.js';
-import {create_email_routes} from './routes/email_routes.js';
-import {create_email_controller} from './controllers/email_controller.js';
 import {create_upload_routes,upload_directory} from './routes/upload_routes.js';
 import {create_admin_repository} from './repositories/admin_repository.js';
 import {create_admin_service} from './services/admin_service.js';
@@ -45,7 +41,6 @@ export function create_app(database, { auth_config = {}, auth_repository, catalo
     app.use(helmet());
     app.use(express.json({ limit: '32kb' }));
     app.use(cookie_parser());
-    app.use('/api/auth/email',create_email_routes(create_email_controller(create_email_verification_service(create_email_repository(database),auth_config)),auth_config));
     const catalog_service = create_catalog_service(catalog_repository ?? create_catalog_repository(database));
     app.use('/api', create_catalog_routes(create_catalog_controller(catalog_service)));
     const auth_service = create_auth_service(auth_repository ?? create_auth_repository(database), auth_config);

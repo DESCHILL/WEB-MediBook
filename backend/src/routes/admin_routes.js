@@ -6,6 +6,7 @@ export function create_admin_routes(controller,auth_service,config){
     router.get('/dashboard',controller.dashboard);
     router.get('/appointments',controller.appointments);
     router.post('/appointments/:id/cancel',controller.cancel);
+    router.post('/appointments/:id/check-in',controller.check_in);
     router.get('/doctors',controller.doctors);
     router.post('/doctors',controller.create_doctor);
     router.get('/specialties',controller.specialties);

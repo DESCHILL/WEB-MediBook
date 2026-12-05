@@ -99,7 +99,7 @@ CREATE TABLE dbo.LichHen (
     trang_thai nvarchar(20) NOT NULL CONSTRAINT DF_LichHen_TrangThai DEFAULT N'Đã đặt',
     dat_luc datetime2(0) NOT NULL CONSTRAINT DF_LichHen_DatLuc DEFAULT SYSDATETIME(),
     huy_luc datetime2(0) NULL,
-    CONSTRAINT CK_LichHen_TrangThai CHECK (trang_thai IN (N'Đã đặt',N'Đã hủy',N'Đã khám')),
+    CONSTRAINT CK_LichHen_TrangThai CHECK (trang_thai IN (N'Đã đặt',N'Đã check in',N'Đã hủy',N'Đã khám')),
     CONSTRAINT CK_LichHen_Huy CHECK (
         (trang_thai=N'Đã hủy' AND nguoi_huy_id IS NOT NULL AND huy_luc IS NOT NULL)
         OR (trang_thai<>N'Đã hủy' AND nguoi_huy_id IS NULL AND huy_luc IS NULL)),
