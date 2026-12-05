@@ -66,10 +66,12 @@ test('SQL thật: đặt đồng thời chỉ một người thành công, kiể
         await admin.cancel(fixture.admin_id,rebook.lich_hen_id);
         const examination=await service.book(owner,{khung_gio_id:fixture.slot_id});
         const doctor=create_doctor_service(create_doctor_repository(database));
-        await assert.rejects(doctor.save_result(fixture.doctor_account,examination.lich_hen_id,{noi_dung:'Kết quả giả lập'}),{status:409});
+        await admin.check_in(fixture.admin_id,examination.lich_hen_id);
+        await doctor.save_result(fixture.doctor_account,examination.lich_hen_id,{noi_dung:'Kết quả giả lập'});
         await pool.request().input('id',fixture.slot_id).query('UPDATE dbo.KhungGioKham SET bat_dau_luc=DATEADD(day,-5,bat_dau_luc),ket_thuc_luc=DATEADD(day,-5,ket_thuc_luc) WHERE khung_gio_id=@id;');
         await assert.rejects(doctor.save_result(other,examination.lich_hen_id,{noi_dung:'Kết quả giả lập'}),{status:404});
         await doctor.save_result(fixture.doctor_account,examination.lich_hen_id,{noi_dung:'Kết quả kiểm thử giả lập'});
+        await doctor.mark_completed(fixture.doctor_account,examination.lich_hen_id);
         await assert.rejects(doctor.save_result(fixture.doctor_account,examination.lich_hen_id,{noi_dung:'Ghi lại'}),{status:409});
         const finished=(await service.list(owner)).items.find((item)=>item.lich_hen_id===examination.lich_hen_id);
         assert.equal(finished.trang_thai,'Đã khám');assert.equal(finished.ket_qua,'Kết quả kiểm thử giả lập');

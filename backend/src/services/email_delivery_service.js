@@ -19,7 +19,7 @@ export function create_email_delivery_service(repository, config, transport = cr
             item = await repository.claim();
             if (!item) return false;
             const account = await repository.recipient(item.tai_khoan_id);
-            if (!account || !account.hoat_dong || (item.loai==='BOOKING' && !account.email_xac_minh_luc)) throw Object.assign(new Error('Recipient unavailable'),{code:'RECIPIENT_UNAVAILABLE'});
+            if (!account || !account.hoat_dong) throw Object.assign(new Error('Recipient unavailable'),{code:'RECIPIENT_UNAVAILABLE'});
             const content = render_email({...item,...account},config);
             const result = await transport.sendMail({from:{address:config.smtp_from,name:'DoctorSewa'},to:{address:account.email,name:account.ho_ten},...content,messageId:`<medibook-${item.email_id}@${config.smtp_from.split('@')[1]}>`});
             if (!result.accepted?.length || result.rejected?.length) throw Object.assign(new Error('SMTP rejected'),{code:'SMTP_REJECTED'});
