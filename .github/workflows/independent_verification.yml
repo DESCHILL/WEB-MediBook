@@ -22,24 +22,41 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Tạo thư mục bằng chứng
+        run: New-Item -ItemType Directory -Force verification_source/test_results | Out-Null
       - run: npm ci
         working-directory: application
       - name: Ghi commit được kiểm tra
         run: |
-          git -C application rev-parse HEAD
-          git -C verification_source rev-parse HEAD
+          git -C application rev-parse HEAD | Tee-Object verification_source/test_results/application_commit.txt
+          git -C verification_source rev-parse HEAD | Tee-Object verification_source/test_results/testing_commit.txt
       - name: Unit test từ nhánh kiểm thử
         working-directory: verification_source
         run: |
           $env:APPLICATION_ROOT = Join-Path $env:GITHUB_WORKSPACE 'application'
-          node verification/run_verification.js unit
+          node verification/run_verification.js unit 2>&1 | Tee-Object test_results/unit.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: HTTP acceptance validation và access
         working-directory: verification_source
         run: |
           $env:APPLICATION_ROOT = Join-Path $env:GITHUB_WORKSPACE 'application'
-          node verification/run_acceptance.js
+          node verification/run_acceptance.js 2>&1 | Tee-Object test_results/acceptance.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Chứng minh test phát hiện lỗi cấp mọi quyền
         working-directory: verification_source
-        run: node verification/check_test_sensitivity.js
+        run: |
+          node verification/check_test_sensitivity.js 2>&1 | Tee-Object test_results/sensitivity.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - run: npm run build
         working-directory: application
+      - name: Lưu bằng chứng kiểm thử
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: independent_test_evidence
+          path: verification_source/test_results/
+      - name: Lưu bản build đã kiểm tra
+        uses: actions/upload-artifact@v4
+        with:
+          name: independently_verified_frontend
+          path: application/frontend/dist
