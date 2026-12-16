@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "sources": ["docs/requirements/auth_srs.md AUTH07", "docs/requirements/catalog_srs.md CAT03 CAT04", "Yêu cầu người dùng: admin chỉ xóa ngày chưa có bất kỳ lịch hẹn"],
+  "api_cases": [
+    {"id":"AUTH-01","group":"access","path":"/api/admin/dashboard","status":401},
+    {"id":"AUTH-02","group":"access","path":"/api/doctor/appointments","status":401},
+    {"id":"AUTH-03","group":"access","path":"/api/appointments","status":401},
+    {"id":"AUTH-04","group":"access","path":"/api/profile","status":401},
+    {"id":"CAT-01","group":"catalog","path":"/api/doctors/abc","status":400},
+    {"id":"CAT-02","group":"catalog","path":"/api/doctors/0","status":400},
+    {"id":"CAT-03","group":"catalog","path":"/api/doctors?page=0","status":400},
+    {"id":"CAT-04","group":"catalog","path":"/api/doctors?page_size=25","status":400}
+  ],
+  "pending_cases": [
+    {"id":"SCH-01","given":"Ngày bác sĩ không có lịch hẹn","when":"Admin xóa lịch ngày","then":"Xóa thành công, danh sách cập nhật","status":"PENDING_DATABASE_FIXTURE"},
+    {"id":"SCH-02","given":"Ngày có lịch hẹn kể cả đã hủy","when":"Admin xóa lịch ngày","then":"409, dữ liệu không thay đổi","status":"PENDING_DATABASE_FIXTURE"},
+    {"id":"APT-01","given":"Khung giờ còn một chỗ","when":"Hai bệnh nhân đặt đồng thời","then":"Chỉ một người thành công","status":"PENDING_DATABASE_FIXTURE"},
+    {"id":"DOC-01","given":"SRS nói ghi kết quả ở Đã đặt, code hiện dùng Đã check in","when":"Chốt quy tắc ghi kết quả","then":"Cần xác nhận yêu cầu trước khi gán expected","status":"REQUIREMENT_CONFLICT"}
+  ]
+}
