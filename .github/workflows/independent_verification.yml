@@ -1,7 +1,7 @@
 name: Independent requirement verification
 on:
   push:
-    branches: [codex/issue_30_independent_testing]
+    branches: [codex/issue_30_independent_testing, codex/issue_30_application_code]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,12 +12,12 @@ jobs:
       - name: Checkout bộ kiểm thử
         uses: actions/checkout@v4
         with:
-          ref: codex/issue_30_independent_testing
+          ref: ${{ github.ref_name == 'codex/issue_30_independent_testing' && github.sha || 'codex/issue_30_independent_testing' }}
           path: verification_source
       - name: Checkout đối tượng code
         uses: actions/checkout@v4
         with:
-          ref: codex/issue_30_application_code
+          ref: ${{ github.ref_name == 'codex/issue_30_application_code' && github.sha || 'codex/issue_30_application_code' }}
           path: application
       - uses: actions/setup-node@v4
         with:
