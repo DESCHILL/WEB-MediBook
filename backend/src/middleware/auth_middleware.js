@@ -1,4 +1,16 @@
 import { auth_error } from '../services/auth_service.js';
+import { has_permission, role_permissions } from '../config/role_permissions.js';
+
+export function require_permissions(...permissions) {
+    return function authorize_permissions(request, response, next) {
+        if (!request.auth) throw auth_error(401, 'UNAUTHENTICATED', 'Vui lòng đăng nhập để tiếp tục.');
+        const role = request.auth.account?.vai_tro;
+        if (!permissions.length || !permissions.every((permission) => has_permission(role, permission))) {
+            throw auth_error(403, 'FORBIDDEN', 'Bạn không có quyền sử dụng chức năng này.');
+        }
+        next();
+    };
+}
 
 export function create_auth_middleware(service) {
     return async function authenticate_request(request, response, next) {
@@ -13,7 +25,8 @@ export function create_auth_middleware(service) {
 export function require_roles(...roles) {
     return function authorize_request(request, response, next) {
         if (!request.auth) throw auth_error(401, 'UNAUTHENTICATED', 'Vui lòng đăng nhập để tiếp tục.');
-        if (!roles.includes(request.auth.account.vai_tro)) throw auth_error(403, 'FORBIDDEN', 'Bạn không có quyền sử dụng chức năng này.');
+        const role = request.auth.account?.vai_tro;
+        if (!Object.hasOwn(role_permissions, role) || !roles.includes(role)) throw auth_error(403, 'FORBIDDEN', 'Bạn không có quyền sử dụng chức năng này.');
         next();
     };
 }
