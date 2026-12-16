@@ -15,6 +15,16 @@ node verification/run_verification.js acceptance access
 node verification/run_verification.js acceptance catalog
 ```
 
+Không có backend đang chạy vẫn có thể chạy hai nhóm validation/access bằng server tạm trên cổng ngẫu nhiên:
+
+```powershell
+node verification/run_acceptance.js access
+node verification/run_acceptance.js catalog
+node verification/check_test_sensitivity.js
+```
+
+Kết quả đã chạy local: unit 19 PASS, HTTP 8 PASS. Fixture sai luôn cho phép mọi quyền tạo 6 FAIL như dự kiến, nên bước sensitivity kết luận PASS. Bốn ca pending/conflict trong đặc tả chưa được chạy. Workflow independent_verification.yml checkout hai nhánh và ghi SHA; chưa push hai nhánh nên chưa có run GitHub cho workflow này. Hiện chỉ push nhánh testing mới kích hoạt workflow mới; khi code thay đổi cần kích hoạt lại kiểm thử bằng commit nhánh testing hoặc tích hợp workflow vào nhánh code/default sau review. Không tự có bảo vệ merge/branch protection.
+
 Unit gọi hàm thật ở checkout code được chỉ định; không sao chép logic vào test. Acceptance chỉ gửi HTTP và đọc đặc tả, không import source ứng dụng, không mock kết quả HTTP. Nhóm hiện tự động hóa phạm vi kiểm tra đầu vào và khách chưa đăng nhập; chưa thay thế kiểm thử SQL, đăng nhập ba vai trò hay UI. Test cũ vẫn giữ làm regression và chưa được coi là bộ acceptance độc lập mới.
 
 Hai nhánh không đủ để đảm bảo chất lượng: cần người duyệt expected, truy vết yêu cầu, dữ liệu kiểm thử và thử lỗi chủ động. Nếu test FAIL: kiểm tra yêu cầu đã chốt trước; sửa code khi code sai, chỉ sửa đặc tả khi có thay đổi yêu cầu được chấp thuận. AI hỗ trợ cả hai nhánh trong phiên này nên không được gọi là kiểm định độc lập bởi một nhóm khác.
