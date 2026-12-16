@@ -1,0 +1,41 @@
+name: MediBook CI CD
+on:
+  push:
+    branches: [main, 'codex/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: medibook_frontend
+          path: frontend/dist
+          if-no-files-found: error
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Kích hoạt triển khai qua deploy hook đã cấu hình
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo 'Chưa cấu hình DEPLOY_HOOK_URL; bỏ qua triển khai production.'
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 60 --request POST "$DEPLOY_HOOK_URL"
