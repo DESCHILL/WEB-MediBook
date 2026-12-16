@@ -11,6 +11,7 @@ export function create_admin_service(repository, config = {}) {
             if(error.number===547)throw auth_error(409,'REFERENCE_CONFLICT','Chuyên khoa không tồn tại hoặc đang được bác sĩ sử dụng.');
             if(error.number===51003)throw auth_error(404,'NOT_FOUND','Không tìm thấy dữ liệu.');
             if(error.number===51004)throw auth_error(409,'CANNOT_CANCEL','Chỉ hủy lịch Đã đặt trước giờ bắt đầu.');
+            if(error.number===51008)throw auth_error(409,'CANNOT_CHECK_IN','Lịch hẹn không còn ở trạng thái có thể check in.');
             if(error.number===51007)throw auth_error(403,'FORBIDDEN','Không có quyền quản trị.');
             throw error;
         }
@@ -20,6 +21,7 @@ export function create_admin_service(repository, config = {}) {
     async function doctors(){return {items:await repository.doctors()};}
     async function specialties(){return {items:await repository.specialties()};}
     async function cancel(account_id,id){parse_resource_id(id);await run(()=>repository.cancel(account_id,id));}
+    async function check_in(account_id,id){parse_resource_id(id);await run(()=>repository.check_in(account_id,id));}
     async function create_doctor(body){
         const keys=['ho_ten','email','chuyen_khoa_id','bang_cap','kinh_nghiem','gioi_thieu','dia_chi_kham','anh_dai_dien','phi_kham'];
         if(!body||Array.isArray(body)||Object.keys(body).some((key)=>!keys.includes(key)))throw invalid('Dữ liệu bác sĩ không hợp lệ.');
@@ -47,5 +49,5 @@ export function create_admin_service(repository, config = {}) {
         const result=await run(()=>repository.save_specialty(id,data));if(!result)throw auth_error(404,'NOT_FOUND','Không tìm thấy chuyên khoa.');return result;
     }
     async function delete_specialty(id){parse_resource_id(id);if(!await run(()=>repository.delete_specialty(id)))throw auth_error(404,'NOT_FOUND','Không tìm thấy chuyên khoa.');}
-    return {dashboard,appointments,doctors,specialties,cancel,create_doctor,save_specialty,delete_specialty};
+    return {dashboard,appointments,doctors,specialties,cancel,check_in,create_doctor,save_specialty,delete_specialty};
 }

@@ -10,6 +10,7 @@ function appointment_list() {
     const [confirm_id, set_confirm_id] = use_state('');
     const [error, set_error] = use_state('');
     const [notice, set_notice] = use_state('');
+    const [visible_result,set_visible_result]=use_state('');
     async function cancel_appointment(id) {
         set_pending(id); set_error(''); set_notice('');
         try { await send_appointment_request(`/${id}/cancel`); set_confirm_id(''); set_notice('Đã hủy lịch hẹn.'); state.retry(); }
@@ -24,8 +25,9 @@ function appointment_list() {
                 <h2><a href={`/bac_si/${item.bac_si_id}`}>{item.ho_ten}</a></h2><p>{item.ten_chuyen_khoa}</p>
                 <p><strong>Địa chỉ:</strong></p><p>{item.dia_chi_kham || 'Đang cập nhật'}</p>
                 <p><strong>Ngày và giờ:</strong> {new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(item.bat_dau_luc))}</p>
-                {item.ket_qua && <p className="examination_content"><strong>Kết quả khám:</strong> {item.ket_qua}</p>}
+                {item.trang_thai!=='Đã hủy' && item.ket_qua && visible_result===item.lich_hen_id && <p className="examination_content"><strong>Kết quả khám:</strong> {item.ket_qua}</p>}
             </div><div className="appointment_actions"><span className={`appointment_status ${item.trang_thai === 'Đã khám' ? 'completed' : ''}`}>{item.trang_thai}</span>
+                {item.trang_thai!=='Đã hủy' && item.ket_qua && <button className="soft_button" onClick={()=>set_visible_result(visible_result===item.lich_hen_id?'':item.lich_hen_id)}>{visible_result===item.lich_hen_id?'Ẩn kết quả':'Xem kết quả khám'}</button>}
                 {item.co_the_huy && (confirm_id === item.lich_hen_id ? <div className="cancel_confirmation"><p>Hủy lịch hẹn này?</p><button className="cancel_button" disabled={Boolean(pending)} onClick={() => cancel_appointment(item.lich_hen_id)}>{pending ? 'Đang hủy…' : 'Xác nhận hủy'}</button><button className="soft_button" disabled={Boolean(pending)} onClick={() => set_confirm_id('')}>Giữ lịch</button></div> : <button className="cancel_button" onClick={() => set_confirm_id(item.lich_hen_id)}>Hủy lịch hẹn</button>)}
             </div></article>)}</div><a className="back_link" href="/bac_si">Tìm bác sĩ và đặt lịch</a></>;
 }

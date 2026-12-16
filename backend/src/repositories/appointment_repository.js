@@ -8,7 +8,7 @@ export function create_appointment_repository(database) {
                 CONVERT(varchar(20),b.bac_si_id) bac_si_id,a.ho_ten, c.ten_chuyen_khoa,b.dia_chi_kham,b.anh_dai_dien,
                 CONVERT(varchar(19),k.bat_dau_luc,126)+'+07:00' bat_dau_luc,
                 CONVERT(varchar(19),k.ket_thuc_luc,126)+'+07:00' ket_thuc_luc,
-                h.trang_thai,q.noi_dung ket_qua,
+                h.trang_thai,CASE WHEN h.trang_thai<>N'Đã hủy' THEN q.noi_dung END ket_qua,
                 CONVERT(bit,CASE WHEN h.trang_thai=N'Đã đặt' AND k.bat_dau_luc>${local_now} THEN 1 ELSE 0 END) co_the_huy
             FROM dbo.LichHen h JOIN dbo.BenhNhan p ON p.benh_nhan_id=h.benh_nhan_id
             JOIN dbo.KhungGioKham k ON k.khung_gio_id=h.khung_gio_id
@@ -44,8 +44,6 @@ export function create_appointment_repository(database) {
                 BEGIN TRANSACTION;
                 DECLARE @patient_id bigint=(SELECT benh_nhan_id FROM dbo.BenhNhan WHERE tai_khoan_id=@account_id);
                 IF @patient_id IS NULL THROW 51001,N'Không tìm thấy hồ sơ bệnh nhân.',1;
-                IF NOT EXISTS(SELECT 1 FROM dbo.TaiKhoan WHERE tai_khoan_id=@account_id AND email_xac_minh_luc IS NOT NULL AND hoat_dong=1 AND vai_tro='BENH_NHAN')
-                    THROW 51011,N'Bạn cần xác minh email trước khi đặt khám.',1;
                 IF NOT EXISTS (SELECT 1 FROM dbo.KhungGioKham k WITH (UPDLOCK,HOLDLOCK)
                     JOIN dbo.LichLamViec l ON l.lich_lam_viec_id=k.lich_lam_viec_id
                     JOIN dbo.BacSi b ON b.bac_si_id=k.bac_si_id JOIN dbo.TaiKhoan a ON a.tai_khoan_id=b.tai_khoan_id

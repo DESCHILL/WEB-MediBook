@@ -128,6 +128,10 @@ a { color: inherit; }
 .appointment_status.completed { color: #16833c; }
 .cancel_button { background: #df2424; color: white; padding: 11px 15px; border: 0; border-radius: 3px; cursor: pointer; }
 .cancel_button:disabled { opacity: .6; cursor: wait; }
+.admin_schedule_actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.schedule_delete_confirmation { margin: 14px 0; padding: 16px; border: 1px solid #efb6b6; border-radius: 8px; background: #fff8f7; }
+.schedule_delete_confirmation h3 { margin: 0 0 8px; color: #922020; }
+.schedule_delete_confirmation p { margin: 0 0 12px; }
 .cancel_confirmation { display: grid; gap: 8px; font-size: 13px; }
 .examination_content { white-space: pre-wrap; overflow-wrap: anywhere; }
 .booking_section { margin: 32px 0 45px; max-width: 680px; }
@@ -186,6 +190,15 @@ a { color: inherit; }
 .admin_appointment_row { display: grid; grid-template-columns: 1.3fr 1fr 160px; gap: 18px; border-bottom: 1px solid #ddd; padding: 18px 0; }
 .admin_appointment_row h2 { font-size: 15px; font-weight: 500; }
 .admin_appointment_row p { font-size: 13px; color: #59647e; }
+.admin_appointment_actions { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.compact_button { padding: 7px 10px !important; border-radius: 6px !important; font-size: 12px !important; gap: 6px !important; }
+.status_action { display: inline-flex; margin-left: 8px; }
+.admin_result_panel { white-space: pre-wrap; background: #f7f8fc; border: 1px solid #e1e4eb; border-radius: 6px; padding: 10px; color: #30394d !important; }
+.doctor_result_form { max-width: 760px; background: #fff; border: 1px solid #e1e4eb; padding: 24px; }
+.doctor_result_form label { display: block; margin: 18px 0 8px; font-weight: 600; }
+.doctor_result_form .form_hint { color: #59647e; font-size: 13px; }
+.doctor_result_form textarea { width: 100%; min-height: 220px; resize: vertical; border: 1px solid #b9bdc6; border-radius: 6px; padding: 12px; font: inherit; }
+.doctor_result_form .form_actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
 .role_badge { border: 1px solid #c5c7ce; border-radius: 15px; font-size: 11px; padding: 3px 12px; margin-right: auto; }
 @media(max-width:720px) { .admin_form_grid,.dashboard_counts,.specialty_admin_grid { grid-template-columns: 1fr; }.admin_appointment_row { grid-template-columns: 1fr 1fr; }.admin_form { padding: 16px; } }
 .calendar_week { border-collapse: collapse; width: 100%; min-width: 760px; background: #f3f4f6; table-layout: fixed; font-size: 12px; }
