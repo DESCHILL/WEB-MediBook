@@ -1,0 +1,45 @@
+name: Independent requirement verification
+on:
+  push:
+    branches: [codex/issue_30_independent_testing]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  independent_test:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout bộ kiểm thử
+        uses: actions/checkout@v4
+        with:
+          ref: codex/issue_30_independent_testing
+          path: verification_source
+      - name: Checkout đối tượng code
+        uses: actions/checkout@v4
+        with:
+          ref: codex/issue_30_application_code
+          path: application
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+        working-directory: application
+      - name: Ghi commit được kiểm tra
+        run: |
+          git -C application rev-parse HEAD
+          git -C verification_source rev-parse HEAD
+      - name: Unit test từ nhánh kiểm thử
+        working-directory: verification_source
+        run: |
+          $env:APPLICATION_ROOT = Join-Path $env:GITHUB_WORKSPACE 'application'
+          node verification/run_verification.js unit
+      - name: HTTP acceptance validation và access
+        working-directory: verification_source
+        run: |
+          $env:APPLICATION_ROOT = Join-Path $env:GITHUB_WORKSPACE 'application'
+          node verification/run_acceptance.js
+      - name: Chứng minh test phát hiện lỗi cấp mọi quyền
+        working-directory: verification_source
+        run: node verification/check_test_sensitivity.js
+      - run: npm run build
+        working-directory: application
