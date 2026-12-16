@@ -17,7 +17,39 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
+        id: install
+      - name: Unit Test RBAC
+        run: |
+          New-Item -ItemType Directory -Force test_results | Out-Null
+          node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout --test-reporter-destination=test_results/unit.xml backend/tests/rbac_test.js
+      - name: Test case theo 7 nhóm nghiệp vụ
+        if: ${{ !cancelled() && steps.install.outcome != 'failure' }}
+        run: |
+          $groups = @{
+            auth = @('backend/tests/auth_test.js')
+            catalog = @('backend/tests/catalog_test.js')
+            appointments = @('backend/tests/appointment_test.js')
+            profile = @('backend/tests/profile_test.js')
+            workspace = @('backend/tests/workspace_test.js', 'backend/tests/upload_test.js')
+            email = @('backend/tests/email_test.js')
+            health = @('backend/tests/health_test.js')
+          }
+          New-Item -ItemType Directory -Force test_results | Out-Null
+          $failed = $false
+          foreach ($group in $groups.GetEnumerator()) {
+            Write-Output "::group::Test case $($group.Key)"
+            node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout "--test-reporter-destination=test_results/$($group.Key).xml" @($group.Value)
+            if ($LASTEXITCODE -ne 0) { $failed = $true }
+            Write-Output '::endgroup::'
+          }
+          if ($failed) { exit 1 }
+      - name: Lưu kết quả test kể cả khi thất bại
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: medibook_test_results
+          path: test_results/*.xml
+          if-no-files-found: warn
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
